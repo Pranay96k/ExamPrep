@@ -46,7 +46,7 @@ export default async function AdminExamsPage({ searchParams }) {
             <ExamForm key={`${selected.slug}-${selected.draft_revision}`} exam={selected} />
           </section>
           <section className="exam-editor-panel exam-publish-panel" aria-labelledby="publish-draft">
-            <h2 id="publish-draft">Publish syllabus</h2>
+            <h2 id="publish-draft">Publish pathway content</h2>
             <p className="intro">{selected.published_version ? `Students currently see version ${selected.published_version}.` : 'This exam is currently hidden from students.'} Publishing uses the last saved draft.</p>
             <PublishForm key={`publish-${selected.slug}-${selected.draft_revision}`} exam={selected} />
           </section>

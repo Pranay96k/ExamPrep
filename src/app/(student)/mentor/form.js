@@ -18,19 +18,19 @@ export function MentorForm({ topics, language }) {
       <label>Your question<textarea name="question" rows={5} minLength={3} maxLength={1000} required value={question} onChange={event => setQuestion(event.target.value)} placeholder={selectedLanguage === 'mr' ? 'या विषयाच्या अभ्यासक्रमात काय समाविष्ट आहे?' : 'What does my syllabus include for this topic?'} aria-describedby="question-help" /></label>
       <div className="question-help-row"><span className="field-help" id="question-help">Ask one focused question about the selected topic.</span><span className="field-help">{question.length}/1,000</span></div>
       <button disabled={pending || !topics.length}>{pending ? 'Checking approved sources…' : 'Ask mentor'}</button>
-      {pending && <p className="field-help" role="status">Looking for support in your published syllabus. This may take a moment.</p>}
+      {pending && <p className="field-help" role="status">Checking your syllabus and published study excerpts. This may take a moment.</p>}
     </form>
     {state.error && <p role="alert" className="notice">{state.error}</p>}
     {!pending && state.response && <section className="mentor-answer" aria-label="Mentor answer" aria-live="polite">
       <h2>{state.response.supported ? 'Source-backed answer' : 'More approved material needed'}</h2>
       <p className="topic-description" lang={state.response.language}>{state.response.answer}</p>
       {state.response.sources.length > 0 && <><h3>Sources</h3><ul>{state.response.sources.map(source => <li key={source.id}>
-        <a href={state.response.syllabus_url}>[{source.id}] {source.title} · {source.reference}</a>
-        <p className="intro">{source.text}</p>
+        <a href={source.url || state.response.syllabus_url} lang={source.language}>[{source.id}] {source.title} · {source.reference}</a>
+        <p className="intro" lang={source.language}>{source.text}</p>
       </li>)}</ul></>}
     </section>}
     </div>
-    <aside className="mentor-guidance" aria-label="Mentor guidance"><p className="eyebrow">Start with a question</p><h2>Understand your syllabus</h2><p className="intro">Choose a topic, then ask what to cover. The mentor currently has approved syllabus outlines, not a full study-material library.</p>
+    <aside className="mentor-guidance" aria-label="Mentor guidance"><h2>Ask about a topic</h2><p className="intro">Your syllabus shows what to cover. Published study excerpts support explanations when available.</p>
       <button type="button" className="prompt-suggestion" disabled={pending} onClick={() => setQuestion(selectedLanguage === 'mr' ? 'या विषयाच्या अभ्यासक्रमात काय समाविष्ट आहे?' : 'What does my syllabus include for this topic?')}>What should I cover?<span aria-hidden="true">↗</span></button>
       <button type="button" className="prompt-suggestion" disabled={pending} onClick={() => setQuestion(selectedLanguage === 'mr' ? 'या विषयाबद्दल कोणती माहिती मंजूर स्रोतांमध्ये उपलब्ध आहे?' : 'What information is available about this topic in the approved sources?')}>What do the sources say?<span aria-hidden="true">↗</span></button>
       <p className="field-help">Check the linked sources. If the source does not answer your question, the mentor should say so.</p>

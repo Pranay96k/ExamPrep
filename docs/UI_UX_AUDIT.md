@@ -17,6 +17,12 @@ Reviewed the current route and component source for the public landing page, sig
 
 The source review covers all current route families; it does not claim that every role-gated admin screen was exercised with a live admin session. Remaining release checks: live account-menu interaction in Chromium, authenticated admin screens, narrow/mobile layouts after the latest shared-shell changes, keyboard/screen-reader review, 200% zoom and network failure recovery. No API/content behavior was changed in this pass.
 
+## Dashboard implementation
+
+The student dashboard now leads with the selected exam, a single “Today’s focus” action, and three real progress measures: sets submitted today, total submitted sets for the selected exam, and accuracy with the correct/answered sample count. The focus action links to the exact recommended published paper when available, the latest result when review is recommended, or the syllabus/topic/practice list when those are the useful available next steps. The page keeps the editable plan, latest result, and study preferences; the topic catalog stays on the dedicated Exams & syllabus page. It uses the existing `GET /api/v1/practice/today` payload; no analytics fields or fabricated streak/time metrics were added. Responsive layout rules stack the focus, metrics and content columns on narrow screens.
+
+The dashboard source changes were checked with `git diff --check`. A production build and live browser verification of the new dashboard layout remain pending because the local dev server owns the Next.js build directory and browser control was interrupted by manual input.
+
 | Priority | Finding | Evidence | Improvement | Current status |
 |---|---|---|---|
 | P1 | Oversized serif headings compete with task content | src/app/globals.css; browser preferences screen | Consistent sans-serif hierarchy, smaller workspace headers, neutral canvas and single forest-green accent | Implemented |

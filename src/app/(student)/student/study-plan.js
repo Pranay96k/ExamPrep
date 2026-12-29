@@ -26,6 +26,7 @@ export function StudyPlan({ plan, topics, profile, syllabusPath, saved }) {
       <h3>{focus.title}</h3>
       {plan.focus_reason === 'weak_topic' && <p className="intro">Priority topic based on your attempts: {focus.correct} correct out of {focus.answered} answered.</p>}
       {plan.focus_reason === 'chosen' && <p className="intro">Focus chosen for today.</p>}
+      {plan.focus_reason === 'syllabus_rotation' && <p className="intro">Your plan rotates through the syllabus. It needs at least five answered questions on a topic to use accuracy as a signal.</p>}
       <ol className="today-topics plan-activities">
         {plan.activities.map(activity => <li key={activity.kind}>
           {activity.paper ? <Link href={`/practice/${activity.paper.id}`}>{activityText(activity)}</Link> :

@@ -16,41 +16,83 @@ export default async function DashboardPage({ searchParams }) {
   const { plan: planFeedback } = await searchParams
   const syllabusPath = `/exams/${profile.exam}`
   const accuracy = progress.answered ? Math.round(progress.correct * 100 / progress.answered) : null
+  const focus = plan.focus
+  const practiceActivity = plan.activities.find(activity => activity.kind === 'practice')
+  const reviewActivity = plan.activities.find(activity => activity.kind === 'review_attempt')
+  const focusPath = focus ? `${syllabusPath}#topic-${focus.position}` : '/exams'
+  const focusPracticePath = focus ? `/practice?topic=${encodeURIComponent(focus.title)}` : '/practice'
+  const focusAction = plan.phase === 'past_target'
+    ? { href: '/onboarding', label: 'Update target date' }
+    : reviewActivity?.paper
+      ? { href: `/practice/${reviewActivity.paper.id}`, label: 'Review latest answers' }
+      : practiceActivity?.paper
+        ? { href: `/practice/${practiceActivity.paper.id}`, label: 'Start today’s practice' }
+        : focus?.available > 0
+          ? { href: focusPracticePath, label: `Browse approved practice (${focus.available})` }
+          : focus
+            ? { href: focusPath, label: 'Review this syllabus topic' }
+            : { href: '/exams', label: 'Browse published exams' }
+
+  const focusMessage = plan.phase === 'past_target'
+    ? 'Your target date has passed. Update it to refresh your study plan.'
+    : !focus
+      ? 'No published syllabus topics are available for this exam yet.'
+      : plan.focus_reason === 'weak_topic'
+        ? `Based on your submitted practice: ${focus.correct} correct out of ${focus.answered} answered.`
+        : plan.focus_reason === 'chosen'
+          ? 'You selected this topic as today’s focus.'
+          : 'This is next in your syllabus topic rotation.'
 
   return <main className="study-shell">
-    <header className="study-hero syllabus-hero">
+    <header className="dashboard-heading">
       <div>
-        <p className="study-kicker">{todayDate.format(new Date(plan.study_day))}</p>
+        <p className="eyebrow">{todayDate.format(new Date(plan.study_day))}</p>
         <h1>Dashboard</h1>
-        <p>{syllabus.name} · {plan.daily_minutes} minutes planned today</p>
+        <p className="dashboard-exam">{syllabus.name}</p>
       </div>
-      <Link className="button study-hero-action" href={syllabusPath}>View syllabus <span aria-hidden="true">↗</span></Link>
+      <Link className="button button-secondary dashboard-syllabus-action" href={syllabusPath}>View syllabus <span aria-hidden="true">↗</span></Link>
     </header>
-    <div className="syllabus-layout">
+    <section className="dashboard-focus" aria-labelledby="today-focus-heading">
+      <div className="dashboard-focus-copy">
+        <p className="study-kicker">Today’s focus</p>
+        <h2 id="today-focus-heading">{focus?.title || 'Your study plan'}</h2>
+        <p>{focusMessage}</p>
+        {focus && focus.available > 0 && !practiceActivity?.paper && <p className="dashboard-focus-availability">{focus.available} approved {focus.available === 1 ? 'set' : 'sets'} available for this topic.</p>}
+      </div>
+      <div className="dashboard-focus-action">
+        <span className="study-badge">{plan.daily_minutes} minutes planned</span>
+        <Link className="button" href={focusAction.href}>{focusAction.label}<span aria-hidden="true">→</span></Link>
+      </div>
+    </section>
+    <section id="practice-progress" className="dashboard-metrics" aria-label="Your practice progress">
+      <article className="dashboard-metric">
+        <span>Sets completed today</span>
+        <strong>{progress.today_attempts}</strong>
+        <p>Submitted practice sets</p>
+      </article>
+      <article className="dashboard-metric">
+        <span>Total sets completed</span>
+        <strong>{progress.attempts}</strong>
+        <p>Across your selected exam</p>
+      </article>
+      <article className="dashboard-metric">
+        <span>Accuracy</span>
+        <strong>{accuracy === null ? '—' : `${accuracy}%`}</strong>
+        <p>{accuracy === null ? 'Appears after you answer a question in a submitted set' : `${progress.correct} correct of ${progress.answered} answered`}</p>
+      </article>
+    </section>
+    <div className="dashboard-content-grid">
       <div className="today-main">
         <StudyPlan plan={plan} topics={topics} profile={profile} syllabusPath={syllabusPath} saved={planFeedback === 'saved'} />
-        <section className="exam-editor-panel" aria-labelledby="study-topics">
-          <div className="study-section-title"><h2 id="study-topics">Syllabus topics</h2><span className="study-badge">{topics.length} topics</span></div>
-          {topics.length ? <ul className="today-topics">{topics.map(topic => <li key={topic.position}>
-            <div>
-              <Link href={`${syllabusPath}#topic-${topic.position}`}>{topic.title}</Link>
-              {topic.answered > 0 && <p className="intro">{topic.correct} correct out of {topic.answered} answered</p>}
-            </div>
-            {topic.available > 0 ? <Link className="button button-secondary" href={`/practice?topic=${encodeURIComponent(topic.title)}`}>Practice ({topic.available})</Link> : <span className="intro">No approved sets yet</span>}
-          </li>)}</ul> : <p className="intro">Syllabus topics are awaiting publication.</p>}
-          <div className="account-actions"><Link className="text-link" href="/mentor">Ask MPSC mentor</Link><Link className="text-link" href="/practice">Browse all practice</Link><Link className="text-link" href="/exams">Browse exams</Link></div>
-        </section>
       </div>
       <div className="today-main">
-        <section className="exam-editor-panel" aria-labelledby="practice-progress">
-          <h2 id="practice-progress">Practice progress</h2>
-          <dl className="workspace-preferences today-stats">
-            <div><dt>Sets completed today</dt><dd>{progress.today_attempts}</dd></div>
-            <div><dt>Total sets completed</dt><dd>{progress.attempts}</dd></div>
-            <div><dt>Accuracy on answered questions</dt><dd>{accuracy === null ? 'No answers yet' : `${accuracy}% · ${progress.correct} of ${progress.answered}`}</dd></div>
-          </dl>
-          {latest && <Link className="text-link" href={`/practice/${latest.id}`}>View latest result</Link>}
-        </section>
+        {latest && <section className="exam-editor-panel dashboard-latest" aria-labelledby="latest-result-heading">
+          <p className="study-kicker">Keep going</p>
+          <h2 id="latest-result-heading">Your latest practice</h2>
+          <p className="dashboard-latest-title">{latest.title}</p>
+          <p className="intro">{latest.correct} correct · {latest.incorrect} incorrect · {latest.skipped} skipped</p>
+          <Link className="text-link" href={`/practice/${latest.id}`}>Review this result</Link>
+        </section>}
         <section className="exam-editor-panel" aria-labelledby="study-preferences">
           <h2 id="study-preferences">Your study preferences</h2>
           <dl className="workspace-preferences">
