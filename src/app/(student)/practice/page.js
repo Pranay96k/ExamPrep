@@ -12,7 +12,6 @@ export default async function PracticePage({ searchParams }) {
   if (result.status !== 200) return <main><h1>Practice unavailable</h1><Link href="/account">Back to account</Link></main>
 
   return <main className="study-shell">
-    <Link className="study-back" href={topic ? '/practice' : '/student'}>{topic ? '← All practice' : '← Today'}</Link>
     <header className="study-hero"><p className="study-kicker">Prelims practice</p><h1>{topic || 'Prelims practice'}</h1><p>Choose a reviewed set for your exam. See your score and the verified answers after submission.</p></header>
     <section className="study-section">
       <h2>Available sets</h2>

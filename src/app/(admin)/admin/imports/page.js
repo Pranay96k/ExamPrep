@@ -11,7 +11,6 @@ export default async function ImportPage() {
   if (result.status === 403) redirect('/admin')
   if (result.status !== 200) return <main><h1>Import check unavailable</h1><Link href="/admin">Back to admin</Link></main>
   return <main className="study-shell">
-    <Link className="study-back" href="/admin">← Administration</Link>
     <header className="study-hero">
       <p className="study-kicker">Content administration</p>
       <h1>Check a question file</h1>

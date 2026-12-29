@@ -2,18 +2,33 @@
 
 Scope: source review of all current public, authentication, student and admin screens; browser review using the existing student session. No production deployment or content publication.
 
-| Priority | Finding | Evidence | Improvement |
+## Latest cross-screen review
+
+Reviewed the current route and component source for the public landing page, sign-in/account/onboarding, student dashboard, exam catalog and syllabus, practice list/attempt/result, mentor, admin overview, exam/syllabus editor, import validation, paper review/publication, MFA, loading, error and not-found states. The live student dashboard was opened in the existing browser. The screenshot attached to the latest request exposed a duplicate back path on the exam catalog.
+
+| Priority | Finding | Change in this pass | Status |
 |---|---|---|---|
-| P1 | Oversized serif headings compete with task content | src/app/globals.css; browser preferences screen | Consistent sans-serif hierarchy, smaller workspace headers, neutral canvas and single forest-green accent |
-| P1 | Plan/progress section links do not show the active section | src/components/app-shell.js | Track URL fragments, mark current location, expose preferences selection |
-| P1 | Long navigation waits have no page-level feedback | No route loading.js | Shared route skeleton, unexpected-error retry, useful not-found page |
-| P1 | Empty practice leaves students without a next step | (student)/practice/page.js; live empty catalog | Explain publication state and link to syllabus and Today |
-| P1 | Preferences have no field guidance or grouping | (student)/onboarding/form.js; browser review | Responsive grouped fields, time/date help, pending feedback, retain values on errors |
-| P1 | Mentor begins with an empty question and little guidance | (student)/mentor/form.js | Topic/language grouping, example prompts, source-limit guidance, character count, explicit pending state |
-| P1 | Practice options have small targets and one-click final submission | (student)/practice/[id]/form.js | Full-row answer options, answer count, review-before-submit and preserved selections |
-| P1 | Admin overview has no workflow explanation | (admin)/admin/page.js | Clear exam → import → review/publish entry points; no invented metrics |
-| P2 | Form pending states and disclosure hit areas vary | Auth/admin forms; globals.css | Consistent button states, accessible helper text, 44px controls, keyboard focus |
-| P2 | Styling and motion lack a single documented system | DESIGN.md | Calibrated design tokens and reduced-motion behavior |
+| P1 | Account disclosure did not open reliably in the live browser | Replaced the state-driven trigger with native `<details>/<summary>` behavior, Escape handling and outside-click dismissal | Implemented; live interaction verification pending |
+| P1 | Shared top-bar Back and page-level “My workspace”/section back links appeared together | Removed redundant page-level back links from student and admin route headers; shared Back uses same-origin history with a workspace fallback | Implemented |
+| P1 | Sidebar scrollbar was visible in the authenticated shell | Hid scrollbar chrome while retaining sidebar scrolling for short viewports | Implemented in shared shell CSS |
+| P1 | Sign-out appeared in several panels at once | Kept the account action in the top-right account disclosure only | Implemented |
+| P2 | Top bar repeated a generic title/caption and mobile task content got pushed down | Kept a single Back control and account control; dashboard now carries its own task title and summary | Implemented |
+| P2 | Skeleton did not resemble the workspace regions it replaces | Replaced generic blocks with a hero and two-panel skeleton; reduced-motion users receive static blocks | Implemented |
+
+The source review covers all current route families; it does not claim that every role-gated admin screen was exercised with a live admin session. Remaining release checks: live account-menu interaction in Chromium, authenticated admin screens, narrow/mobile layouts after the latest shared-shell changes, keyboard/screen-reader review, 200% zoom and network failure recovery. No API/content behavior was changed in this pass.
+
+| Priority | Finding | Evidence | Improvement | Current status |
+|---|---|---|---|
+| P1 | Oversized serif headings compete with task content | src/app/globals.css; browser preferences screen | Consistent sans-serif hierarchy, smaller workspace headers, neutral canvas and single forest-green accent | Implemented |
+| P1 | Plan/progress section links do not show the active section | src/components/app-shell.js | Track URL fragments, mark current location, expose preferences selection | Implemented |
+| P1 | Long navigation waits have no page-level feedback | Student/admin route loading files | Shared route skeleton, unexpected-error retry, useful not-found page | Implemented; slow/offline recovery pending |
+| P1 | Empty practice leaves students without a next step | (student)/practice/page.js; live empty catalog | Explain publication state and link to syllabus and dashboard | Implemented; approved content coverage remains a product task |
+| P1 | Preferences have no field guidance or grouping | (student)/onboarding/form.js; browser review | Responsive grouped fields, time/date help, pending feedback, retain values on errors | Implemented; mobile browser review pending |
+| P1 | Mentor begins with an empty question and little guidance | (student)/mentor/form.js | Topic/language grouping, example prompts, source-limit guidance, character count, explicit pending state | Implemented; response quality evaluation remains open |
+| P1 | Practice options have small targets and one-click final submission | (student)/practice/[id]/form.js | Full-row answer options, answer count, review-before-submit and preserved selections | Implemented; live published-paper flow remains a release gate |
+| P1 | Admin overview has no workflow explanation | (admin)/admin/page.js | Clear exam → import → review/publish entry points; no invented metrics | Implemented; live admin review pending |
+| P2 | Form pending states and disclosure hit areas vary | Auth/admin forms; globals.css | Consistent button states, accessible helper text, 44px controls, keyboard focus | Partially implemented; audit remaining forms during mobile/accessibility QA |
+| P2 | Styling and motion lack a single documented system | docs/DESIGN.md | Calibrated design tokens and reduced-motion behavior | Documented; CSS consolidation remains technical debt |
 
 Admin and practice attempt/result screens were additionally exercised in an isolated copy of the actual UI, using clearly labelled original fixtures and adapters that reject writes and never contact Supabase or the API. These adapters exist only under the local `ui-qa` directory; they were not copied into either application repository. Live admin authentication and publication still require a verified admin session. Current student data has no published practice sets, so real scoring was not repeated during this UI pass.
 

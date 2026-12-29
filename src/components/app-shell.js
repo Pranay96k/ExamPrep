@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { AccountMenu } from './account-menu'
 
 const studentLinks = [
-  ['/student', 'Today', 'home'],
+  ['/student', 'Dashboard', 'home'],
   ['/student#plan', 'Study plan', 'plan'],
   ['/exams', 'Exams & syllabus', 'book'],
   ['/practice', 'Practice', 'practice'],
@@ -35,6 +35,7 @@ function Icon({ name }) {
 
 export function AppShell({ children, role, email, signOutAction }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [hash, setHash] = useState('')
   useEffect(() => {
@@ -49,6 +50,10 @@ export function AppShell({ children, role, email, signOutAction }) {
   const current = links.find(([href]) => href === `${pathname}${hash}`) || links.find(([href]) => !href.includes('#') && (pathname === href || (href !== '/admin' && href !== '/student' && pathname.startsWith(`${href}/`))))
   const closeMenu = () => { setOpen(false); if (open) menu.current?.focus() }
   const navigate = href => { setHash(href.includes('#') ? `#${href.split('#')[1]}` : ''); closeMenu() }
+  const goBack = () => {
+    if (document.referrer && new URL(document.referrer).origin === window.location.origin) router.back()
+    else router.push(admin ? '/admin' : '/student')
+  }
 
   return <div className={`app-shell ${admin ? 'admin-shell' : ''}`}>
     <aside className="app-sidebar" aria-label={admin ? 'Admin workspace' : 'Student workspace'} onKeyDown={event => {
@@ -64,15 +69,13 @@ export function AppShell({ children, role, email, signOutAction }) {
           {links.map(([href, label, icon]) => <Link key={href} href={href} aria-current={current?.[0] === href ? (href.includes('#') ? 'location' : 'page') : undefined} onClick={() => navigate(href)}><Icon name={icon} /><span>{label}</span>{icon === 'mentor' && <span className="app-ai-label">AI</span>}</Link>)}
         </nav>
         {!admin && <div className="app-sidebar-note"><span className="study-badge">MPSC · मराठी / English</span><p>A little practice, every day.<br />Build your preparation with approved content.</p></div>}
-        <div className="app-sidebar-bottom">
-          {!admin && <Link className="app-preferences" href="/onboarding" aria-current={pathname === '/onboarding' ? 'page' : undefined} onClick={closeMenu}>Study preferences <span aria-hidden="true">↗</span></Link>}
-          <Link className="app-preferences" href="/status" onClick={closeMenu}>System status <span aria-hidden="true">↗</span></Link>
-          <form action={signOutAction}><button className="button-secondary">Sign out</button></form>
-        </div>
+        {!admin && <div className="app-sidebar-bottom">
+          <Link className="app-preferences" href="/onboarding" aria-current={pathname === '/onboarding' ? 'page' : undefined} onClick={closeMenu}>Study preferences <span aria-hidden="true">↗</span></Link>
+        </div>}
       </div>
     </aside>
     <div className="app-workspace">
-      <header className="app-topbar"><div><span className="app-topbar-caption">{admin ? 'ExamPrep administration' : 'Your preparation, one step at a time'}</span><p>{current?.[1] || (pathname === '/onboarding' ? 'Study preferences' : 'Workspace')}</p></div><AccountMenu email={email} role={role} signOutAction={signOutAction} /></header>
+      <header className="app-topbar"><button type="button" className="app-back-button button-secondary" onClick={goBack}><span aria-hidden="true">←</span> Back</button><AccountMenu email={email} role={role} signOutAction={signOutAction} /></header>
       <div className="app-page-content">{children}</div>
       <footer className="app-footer">ExamPrep · Independent exam preparation</footer>
     </div>

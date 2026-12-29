@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
 import { authClient } from '../../../../lib/auth/supabase'
-import { signOut } from '../../../(auth)/sign-in/actions'
 import { MfaForm } from './form'
 
 export default async function MfaPage() {
@@ -10,5 +9,5 @@ export default async function MfaPage() {
   if (!data?.claims) redirect('/sign-in')
   if (data.claims.app_metadata?.app_role !== 'admin') redirect('/account')
   if (data.claims.aal === 'aal2') redirect('/admin')
-  return <main><h1>Administrator verification</h1><MfaForm /><form action={signOut}><button>Sign out</button></form></main>
+  return <main><h1>Administrator verification</h1><MfaForm /></main>
 }

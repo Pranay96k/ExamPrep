@@ -22,7 +22,7 @@ const tools = [
 ]
 
 const steps = [
-  ['Choose your exam', 'Begin with the MPSC Group C Preliminary syllabus.'],
+  ['Choose your MPSC exam', 'Select the exam and stage you are preparing for, then use its published syllabus.'],
   ['Make it yours', 'Pick English or Marathi, a target date, and daily study time.'],
   ['Take the next step', 'Open your plan, practise, and return to see your progress.'],
 ]
@@ -39,7 +39,7 @@ export default function Home() {
             <Link className="button landing-primary" href="/sign-in">Sign in or create an account <span aria-hidden="true">↗</span></Link>
             <Link className="landing-text-link" href="/sign-in">Already have an account? Sign in <span aria-hidden="true">→</span></Link>
           </div>
-          <p className="landing-note">Start with MPSC Group C Preliminary · Study in English or मराठी</p>
+          <p className="landing-note">MPSC exams · English or मराठी · Verified coverage is added exam by exam</p>
         </div>
         <aside className="landing-plan" aria-label="A glimpse of your study space">
           <div className="landing-plan-top"><span className="landing-plan-mark" aria-hidden="true">E</span><span>YOUR STUDY SPACE</span><span className="landing-live-dot" aria-hidden="true" /></div>

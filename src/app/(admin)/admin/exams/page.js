@@ -14,12 +14,11 @@ export default async function AdminExamsPage({ searchParams }) {
   const selected = exams.find(exam => exam.slug === (edited ?? published ?? requested)) ?? exams[0]
   const creating = newExam === '1' || !selected
   return <main className="study-shell">
-    <Link className="study-back" href="/admin">← Administration</Link>
     <header className="study-hero syllabus-hero">
       <div>
-        <p className="study-kicker">Administration</p>
-        <h1>Manage exams</h1>
-        <p>Save syllabus changes as a draft and publish them when they’re ready for students.</p>
+      <p className="study-kicker">MPSC exam catalog</p>
+        <h1>Manage exam pathways</h1>
+        <p>Maintain each MPSC exam and stage separately. Add its official syllabus source, review topics, then publish the verified version for students.</p>
       </div>
       <Link className="button study-hero-action" href="/admin/exams?new=1">+ New exam</Link>
     </header>
@@ -31,7 +30,7 @@ export default async function AdminExamsPage({ searchParams }) {
           {exams.map(exam => <li key={exam.slug}>
             <Link href={`/admin/exams?exam=${exam.slug}`} aria-current={!creating && selected.slug === exam.slug ? 'page' : undefined}>
               <strong>{exam.draft.name}</strong>
-              <span>{exam.published_version ? `Published v${exam.published_version}` : 'Draft only'}</span>
+              <span>{[exam.draft.family, exam.draft.stage].filter(Boolean).join(' · ') || (exam.published_version ? `Published v${exam.published_version}` : 'Draft only')}</span>
             </Link>
           </li>)}
         </ul>}

@@ -14,11 +14,10 @@ export default async function ExamsPage() {
   }
 
   return <main className="study-shell">
-    <Link className="study-back" href="/student">← My workspace</Link>
     <header className="study-hero">
-      <p className="study-kicker">Student workspace</p>
-      <h1>Choose your exam</h1>
-      <p>Browse the available exams and review the syllabus before setting your study preferences.</p>
+      <p className="study-kicker">MPSC exam catalog</p>
+      <h1>Choose your exam pathway</h1>
+      <p>Browse published MPSC exams and stages. Each pathway shows its own syllabus and source so you can confirm what is covered.</p>
     </header>
     <section className="study-section" aria-labelledby="available-exams">
       <h2 id="available-exams">Available exams</h2>
@@ -31,6 +30,7 @@ export default async function ExamsPage() {
               {selected && <span className="study-badge">Current exam</span>}
             </div>
             <h3>{exam.name}</h3>
+            {(exam.family || exam.stage) && <p className="field-help">{[exam.family, exam.stage].filter(Boolean).join(' · ')}</p>}
             <div className="exam-card-actions">
               <Link className="button" href={`/exams/${exam.slug}`}>View syllabus <span aria-hidden="true">↗</span></Link>
               {!selected && <Link className="button button-secondary" href={`/onboarding?exam=${exam.slug}`}>Select exam</Link>}

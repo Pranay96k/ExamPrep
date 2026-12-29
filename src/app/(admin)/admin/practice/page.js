@@ -13,7 +13,6 @@ export default async function PracticeAdminPage() {
   if (papers.status !== 200 || exams.status !== 200) return <main><h1>Paper management unavailable</h1><Link href="/admin">Back to admin</Link></main>
 
   return <main className="study-shell">
-    <Link className="study-back" href="/admin">← Administration</Link>
     <header className="study-hero"><p className="study-kicker">Content administration</p><h1>Practice papers</h1><p>Import an authorized paper, verify its key, and publish it for students.</p></header>
     <div className="exam-admin-layout">
       <section className="exam-editor-panel">

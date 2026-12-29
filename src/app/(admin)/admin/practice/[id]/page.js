@@ -13,7 +13,6 @@ export default async function ReviewPaperPage({ params }) {
   if (result.status !== 200) return <main><h1>Paper review unavailable</h1><Link href="/admin/practice">Back to papers</Link></main>
   const paper = result.data
   return <main className="study-shell">
-    <Link className="study-back" href="/admin/practice">← Practice papers</Link>
     <header className="study-hero"><p className="study-kicker">{paper.published_at ? 'Published paper' : 'Review draft'}</p><h1>{paper.title}</h1></header>
     <section className="study-section exam-editor-panel">
       <h2>Source and permissions</h2>

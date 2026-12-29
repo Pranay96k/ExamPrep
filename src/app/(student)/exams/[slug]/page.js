@@ -18,12 +18,12 @@ export default async function SyllabusPage({ params }) {
   const practicingThisExam = student.status === 200 && student.data.profile?.exam === slug
   const { topics } = content
   return <main className="study-shell">
-    <Link className="study-back" href="/exams">← All exams</Link>
     <header className="study-hero syllabus-hero">
       <div>
-        <p className="study-kicker">Syllabus · Version {version}</p>
+        <p className="study-kicker">{[content.family, content.stage, `Syllabus · Version ${version}`].filter(Boolean).join(' · ')}</p>
         <h1>{content.name}</h1>
         {content.description && <p className="topic-description">{content.description}</p>}
+        {content.source_url && <p className="topic-description">Source: <a href={content.source_url} target="_blank" rel="noopener noreferrer">{content.source_title || 'Official syllabus reference'} ↗</a></p>}
       </div>
       <Link className="button study-hero-action" href={`/onboarding?exam=${slug}`}>Select exam <span aria-hidden="true">↗</span></Link>
     </header>

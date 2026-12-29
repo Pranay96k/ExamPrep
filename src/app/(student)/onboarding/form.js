@@ -9,7 +9,7 @@ export function ProfileForm({ profile, exams, selected }) {
     <div className="form-section-heading"><span className="step-label">01</span><h2>Your exam goal</h2></div>
     <label>Exam<select name="exam" defaultValue={selected} required>
       <option value="" disabled>Choose a published exam</option>
-      {exams.map(exam => <option key={exam.slug} value={exam.slug}>{exam.name}</option>)}
+      {exams.map(exam => <option key={exam.slug} value={exam.slug}>{[exam.name, exam.family, exam.stage].filter(Boolean).join(' · ')}</option>)}
     </select></label>
     <label>Study language<select name="language" defaultValue={profile?.language ?? 'en'}>
       <option value="en">English</option><option value="mr">मराठी</option>

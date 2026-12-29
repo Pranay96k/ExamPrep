@@ -20,7 +20,11 @@ export async function saveExam(_previous, form) {
   const descriptions = form.getAll('topic_description')
   const draft = {
     name: form.get('name'),
+    family: form.get('family'),
+    stage: form.get('stage'),
     description: form.get('description'),
+    source_title: form.get('source_title'),
+    source_url: form.get('source_url'),
     topics: form.getAll('topic_title').map((title, index) => ({ title, description: descriptions[index] ?? '' })),
   }
   const result = await accountRequest(revision ? `/api/v1/admin/exams/${slug}` : '/api/v1/admin/exams', {

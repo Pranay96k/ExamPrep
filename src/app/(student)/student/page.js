@@ -1,17 +1,16 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { accountRequest } from '../../../lib/api/account'
-import { signOut } from '../../(auth)/sign-in/actions'
 import { StudyPlan } from './study-plan'
 
 const longDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' })
 const todayDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' })
 
-export default async function TodayPage({ searchParams }) {
+export default async function DashboardPage({ searchParams }) {
   const result = await accountRequest('/api/v1/practice/today')
   if (result.status === 401) redirect('/sign-in')
   if (result.status === 409) redirect('/onboarding')
-  if (result.status !== 200) return <main><h1>{result.status === 403 ? 'Student access required' : 'Today is temporarily unavailable'}</h1><Link href="/account">Back to account</Link></main>
+  if (result.status !== 200) return <main><h1>{result.status === 403 ? 'Student access required' : 'Dashboard temporarily unavailable'}</h1><Link href="/account">Back to account</Link></main>
 
   const { profile, syllabus, progress, topics, plan, latest } = result.data
   const { plan: planFeedback } = await searchParams
@@ -22,8 +21,8 @@ export default async function TodayPage({ searchParams }) {
     <header className="study-hero syllabus-hero">
       <div>
         <p className="study-kicker">{todayDate.format(new Date(plan.study_day))}</p>
-        <h1>Today</h1>
-        <p>{syllabus.name} · {plan.daily_minutes} minutes planned</p>
+        <h1>Dashboard</h1>
+        <p>{syllabus.name} · {plan.daily_minutes} minutes planned today</p>
       </div>
       <Link className="button study-hero-action" href={syllabusPath}>View syllabus <span aria-hidden="true">↗</span></Link>
     </header>
@@ -60,7 +59,6 @@ export default async function TodayPage({ searchParams }) {
             <div><dt>Daily study time</dt><dd>{profile.daily_minutes} minutes</dd></div>
           </dl>
           <Link className="text-link" href="/onboarding">Edit preferences</Link>
-          <form action={signOut}><button className="button-secondary">Sign out</button></form>
         </section>
       </div>
     </div>

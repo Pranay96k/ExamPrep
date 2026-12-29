@@ -23,7 +23,15 @@ export function ExamForm({ exam }) {
       <input type="hidden" name="revision" value={exam.draft_revision} />
     </> : <label>Exam ID<input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={80} placeholder="mpsc-group-b-prelims" required /></label>}
     <label>Exam name<input name="name" defaultValue={exam?.draft.name} maxLength={160} required /></label>
+    <div className="form-grid">
+      <label>Official exam family<input name="family" defaultValue={exam?.draft.family ?? ''} maxLength={120} placeholder="Use the name from the MPSC notice" /></label>
+      <label>Stage or paper<input name="stage" defaultValue={exam?.draft.stage ?? ''} maxLength={120} placeholder="For example, Preliminary or Main" /></label>
+    </div>
     <label>Description<textarea name="description" defaultValue={exam?.draft.description} maxLength={2000} rows={3} /></label>
+    <div className="form-grid">
+      <label>Official syllabus source<input name="source_title" defaultValue={exam?.draft.source_title ?? ''} maxLength={160} placeholder="Official notification or syllabus" /></label>
+      <label>HTTPS source URL<input name="source_url" type="url" pattern="https://.*" defaultValue={exam?.draft.source_url ?? ''} maxLength={1000} placeholder="https://mpsc.gov.in/..." /><span className="field-help">Add the official page used to verify this exam’s syllabus.</span></label>
+    </div>
     {topics.map((topic, index) => <fieldset key={topic.id}>
       <legend>Topic {index + 1}</legend>
       <label>Title<input name="topic_title" value={topic.title} onChange={event => updateTopic(topic.id, 'title', event.target.value)} maxLength={160} required /></label>

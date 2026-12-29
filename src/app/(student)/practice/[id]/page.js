@@ -14,7 +14,6 @@ export default async function PracticePaperPage({ params }) {
   const paper = response.data
   const { result } = paper
   return <main className="study-shell">
-    <Link className="study-back" href="/practice">← Prelims practice</Link>
     <header className="study-hero">
       <p className="study-kicker">{result ? 'Practice result' : 'Prelims practice'}</p>
       <h1>{paper.title}</h1>
