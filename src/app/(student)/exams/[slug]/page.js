@@ -1,0 +1,55 @@
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import { loadStudent } from '../../../../lib/auth/student'
+import { accountRequest } from '../../../../lib/api/account'
+
+export default async function SyllabusPage({ params }) {
+  const { slug } = await params
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) notFound()
+  const result = await accountRequest(`/api/v1/exams/${slug}/syllabus`)
+  if (result.status === 401) redirect('/sign-in')
+  if (result.status === 404) notFound()
+  if (result.status !== 200) {
+    return <main className="account-card"><h1>{result.status === 403 ? 'Student access required' : 'Syllabus unavailable'}</h1><Link href="/exams">Back to exams</Link></main>
+  }
+
+  const { content, version } = result.data
+  const student = await loadStudent()
+  const practicingThisExam = student.status === 200 && student.data.profile?.exam === slug
+  const { topics } = content
+  return <main className="study-shell">
+    <Link className="study-back" href="/exams">← All exams</Link>
+    <header className="study-hero syllabus-hero">
+      <div>
+        <p className="study-kicker">Syllabus · Version {version}</p>
+        <h1>{content.name}</h1>
+        {content.description && <p className="topic-description">{content.description}</p>}
+      </div>
+      <Link className="button study-hero-action" href={`/onboarding?exam=${slug}`}>Select exam <span aria-hidden="true">↗</span></Link>
+    </header>
+    <div className={topics.length ? 'syllabus-layout' : 'study-section'}>
+      <section aria-labelledby="syllabus-topics">
+        <div className="study-section-title">
+          <h2 id="syllabus-topics">Syllabus topics</h2>
+          {topics.length > 0 && <span className="study-badge">{topics.length} {topics.length === 1 ? 'topic' : 'topics'}</span>}
+        </div>
+        {topics.length ? <ol className="syllabus-topics">
+          {topics.map((topic, index) => <li id={`topic-${index + 1}`} key={index}>
+            <span className="syllabus-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{topic.title}</h3>
+              {topic.description && <p className="topic-description">{topic.description}</p>}
+              {practicingThisExam && <Link className="text-link topic-practice-link" href={`/practice?topic=${encodeURIComponent(topic.title)}`}>Practice this topic</Link>}
+            </div>
+          </li>)}
+        </ol> : <p className="study-empty">Syllabus topics have yet to be published for this exam.</p>}
+      </section>
+      {topics.length > 0 && <nav className="syllabus-index" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          {topics.map((topic, index) => <li key={index}><a href={`#topic-${index + 1}`}>{topic.title}</a></li>)}
+        </ol>
+      </nav>}
+    </div>
+  </main>
+}
